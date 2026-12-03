@@ -22,6 +22,7 @@ outcome 五个分量、`expected_tool_args` 的参数校验、严格工具序列
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 from pathlib import Path
@@ -557,9 +558,13 @@ def make_multiturn_rollout_func(
                 break
             active = [i for i, _ in keep]
 
-            turn_ids, _, _ = trainer._generate_single_turn(
-                [full_ids[i] for i in active], None, {}
-            )
+            _gen_fn = trainer._generate_single_turn
+            _gen_params = inspect.signature(_gen_fn).parameters
+            _active_prompts = [full_ids[i] for i in active]
+            if "num_generations" in _gen_params:
+                turn_ids, _, _ = _gen_fn(_active_prompts, None, {}, 1)
+            else:
+                turn_ids, _, _ = _gen_fn(_active_prompts, None, {})
             next_active = []
             for batch_index, index in enumerate(active):
                 budget = trainer.max_completion_length - len(completion_ids[index])

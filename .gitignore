@@ -59,3 +59,17 @@ local_docs/
 
 # docker 训练运行时目录(bind mount 宿主侧)
 .dcu-run/
+
+# === 忽略大模型权重、虚拟环境与缓存 ===
+.venv/
+venv/
+__pycache__/
+*.pyc
+outputs/
+logs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+wandb/

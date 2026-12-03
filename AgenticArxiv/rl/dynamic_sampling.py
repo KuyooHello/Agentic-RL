@@ -84,10 +84,22 @@ class DynamicSamplingStats:
     rejected_groups: int
     resample_attempts: int
     reward_std_threshold: float
+    min_max_reward: Optional[float] = None
+    max_groups_per_family: int = 0
+    rejected_low_max_reward: int = 0
+    rejected_family_cap: int = 0
+    fallback_neutral_groups: int = 0
+
+
+def _task_family(task_id: str) -> str:
+    stem = str(task_id)
+    if stem.startswith("augp1_"):
+        stem = stem[len("augp1_"):]
+    return stem.split("_", 1)[0]
 
 
 class DynamicSamplingBuffer:
-    """Pure group-level variance filter with an exact-size accepted buffer."""
+    """Pure group-level variance filter with optional positive-anchor & family cap."""
 
     def __init__(
         self,
@@ -95,6 +107,8 @@ class DynamicSamplingBuffer:
         target_groups: int,
         group_size: int,
         reward_std_threshold: float = 0.0,
+        min_max_reward: Optional[float] = None,
+        max_groups_per_family: int = 0,
     ) -> None:
         if target_groups < 0:
             raise ValueError("target_groups cannot be negative")
@@ -103,11 +117,37 @@ class DynamicSamplingBuffer:
         threshold = float(reward_std_threshold)
         if not math.isfinite(threshold) or threshold < 0:
             raise ValueError("reward_std_threshold must be a finite non-negative number")
+        if min_max_reward is not None:
+            min_max_reward = float(min_max_reward)
+            if not math.isfinite(min_max_reward):
+                raise ValueError("min_max_reward must be finite when provided")
+        if int(max_groups_per_family) < 0:
+            raise ValueError("max_groups_per_family cannot be negative")
         self.target_groups = int(target_groups)
         self.group_size = int(group_size)
         self.reward_std_threshold = threshold
+        self.min_max_reward = min_max_reward
+        self.max_groups_per_family = int(max_groups_per_family)
         self._accepted: list[tuple[DynamicSample, ...]] = []
+        self._family_counts: dict[str, int] = {}
         self.rejected_groups = 0
+        self.rejected_low_max_reward = 0
+        self.rejected_family_cap = 0
+        self.fallback_neutral_groups = 0
+        self._neutral_high: list[tuple[DynamicSample, ...]] = []
+        self._neutral_any: list[tuple[DynamicSample, ...]] = []
+
+    def family_count(self, family: str) -> int:
+        return self._family_counts.get(family, 0)
+
+    @property
+    def saturated_families(self) -> set[str]:
+        if self.max_groups_per_family <= 0:
+            return set()
+        return {
+            fam for fam, cnt in self._family_counts.items()
+            if cnt >= self.max_groups_per_family
+        }
 
     @property
     def accepted_groups(self) -> int:
@@ -138,15 +178,44 @@ class DynamicSamplingBuffer:
             raise DynamicSamplingError(
                 f"one reward group contains multiple task_ids: {sorted(task_ids)!r}"
             )
-        std = reward_standard_deviation([sample.reward for sample in group])
+        rewards = [sample.reward for sample in group]
+        std = reward_standard_deviation(rewards)
         # A threshold is intentionally strict: equality has no margin and is
         # rejected.  This also makes threshold=0 exactly implement DAPO's
         # non-zero-variance rule.
         if std <= self.reward_std_threshold:
             self.rejected_groups += 1
+            if std <= 1e-12:
+                if self.min_max_reward is None or max(rewards) >= self.min_max_reward:
+                    self._neutral_high.append(group)
+                else:
+                    self._neutral_any.append(group)
+            return False
+        if self.min_max_reward is not None and max(rewards) < self.min_max_reward:
+            self.rejected_groups += 1
+            self.rejected_low_max_reward += 1
+            return False
+        family = _task_family(next(iter(task_ids)))
+        if (
+            self.max_groups_per_family > 0
+            and self._family_counts.get(family, 0) >= self.max_groups_per_family
+        ):
+            self.rejected_groups += 1
+            self.rejected_family_cap += 1
             return False
         self._accepted.append(group)
+        self._family_counts[family] = self._family_counts.get(family, 0) + 1
         return True
+
+    def fill_with_neutral(self) -> int:
+        """Pad remaining slots with zero-variance groups (strictly zero advantage)."""
+        added = 0
+        for pool in (self._neutral_high, self._neutral_any):
+            while not self.complete and pool:
+                self._accepted.append(pool.pop(0))
+                self.fallback_neutral_groups += 1
+                added += 1
+        return added
 
     def samples(self) -> list[DynamicSample]:
         """Return a full flat batch, never a silently truncated one."""
@@ -203,11 +272,18 @@ class DeterministicPromptPool:
         self._identities = identities
         self._rng = random.Random(int(seed))
 
-    def take(self, excluded_task_ids: Iterable[str]) -> Mapping[str, Any]:
+    def take(
+        self,
+        excluded_task_ids: Iterable[str],
+        *,
+        excluded_families: Iterable[str] = (),
+    ) -> Mapping[str, Any]:
         excluded = {str(task_id) for task_id in excluded_task_ids}
+        blocked_fams = {str(fam) for fam in excluded_families}
         eligible = [
             index for index, task_id in enumerate(self._identities)
             if task_id not in excluded
+            and (not blocked_fams or _task_family(task_id) not in blocked_fams)
         ]
         if not eligible:
             raise DynamicSamplingExhausted(
@@ -279,15 +355,27 @@ class DynamicSamplingRollout:
         reward_std_threshold: float = 0.0,
         max_resample_attempts: int = 32,
         seed: int = 42,
+        min_max_reward: Optional[float] = None,
+        max_groups_per_family: int = 0,
+        fallback_neutral: bool = False,
     ) -> None:
         if max_resample_attempts < 0:
             raise ValueError("max_resample_attempts cannot be negative")
         threshold = float(reward_std_threshold)
         if not math.isfinite(threshold) or threshold < 0:
             raise ValueError("reward_std_threshold must be a finite non-negative number")
+        if min_max_reward is not None:
+            min_max_reward = float(min_max_reward)
+            if not math.isfinite(min_max_reward):
+                raise ValueError("min_max_reward must be finite when provided")
+        if int(max_groups_per_family) < 0:
+            raise ValueError("max_groups_per_family cannot be negative")
         self.rollout_func = rollout_func
         self.preview_reward_func = preview_reward_func
         self.reward_std_threshold = threshold
+        self.min_max_reward = min_max_reward
+        self.max_groups_per_family = int(max_groups_per_family)
+        self.fallback_neutral = bool(fallback_neutral)
         self.max_resample_attempts = int(max_resample_attempts)
         self.prompt_pool = DeterministicPromptPool(prompt_rows, seed=seed)
         self.last_stats: Optional[DynamicSamplingStats] = None
@@ -392,6 +480,8 @@ class DynamicSamplingRollout:
             target_groups=target_groups,
             group_size=group_size,
             reward_std_threshold=self.reward_std_threshold,
+            min_max_reward=self.min_max_reward,
+            max_groups_per_family=self.max_groups_per_family,
         )
         attempted_task_ids = set(task_ids)
 
@@ -404,6 +494,10 @@ class DynamicSamplingRollout:
         while not buffer.complete:
             remaining_budget = self.max_resample_attempts - resample_attempts
             if remaining_budget <= 0:
+                if self.fallback_neutral:
+                    buffer.fill_with_neutral()
+                    if buffer.complete:
+                        break
                 raise DynamicSamplingExhausted(
                     "DAPO dynamic sampling exhausted max_resample_attempts="
                     f"{self.max_resample_attempts}: accepted_groups={buffer.accepted_groups}/"
@@ -418,14 +512,35 @@ class DynamicSamplingRollout:
             replacement_prompts: list[Any] = []
             replacement_task_ids: list[str] = []
             pool_error: Optional[DynamicSamplingExhausted] = None
+            pending_fams: dict[str, int] = {}
             for _ in range(candidate_count):
+                blocked_fams = set(buffer.saturated_families)
+                if self.max_groups_per_family > 0:
+                    for fam, cnt in pending_fams.items():
+                        if buffer.family_count(fam) + cnt >= self.max_groups_per_family:
+                            blocked_fams.add(fam)
                 try:
-                    row = self.prompt_pool.take(attempted_task_ids)
+                    row = self.prompt_pool.take(
+                        attempted_task_ids,
+                        excluded_families=blocked_fams,
+                    )
                 except DynamicSamplingExhausted as exc:
-                    pool_error = exc
-                    break
+                    if blocked_fams != buffer.saturated_families:
+                        try:
+                            row = self.prompt_pool.take(
+                                attempted_task_ids,
+                                excluded_families=buffer.saturated_families,
+                            )
+                        except DynamicSamplingExhausted as exc2:
+                            pool_error = exc2
+                            break
+                    else:
+                        pool_error = exc
+                        break
                 task_id = _task_id_from_prompt(row)
                 attempted_task_ids.add(task_id)
+                fam = _task_family(task_id)
+                pending_fams[fam] = pending_fams.get(fam, 0) + 1
                 prompt = row.get("prompt") if isinstance(row, Mapping) else None
                 if prompt is None:
                     raise DynamicSamplingError(
@@ -438,6 +553,10 @@ class DynamicSamplingRollout:
 
             replacement_groups = len(replacement_prompts) // group_size
             if replacement_groups == 0:
+                if self.fallback_neutral:
+                    buffer.fill_with_neutral()
+                    if buffer.complete:
+                        break
                 raise DynamicSamplingExhausted(
                     "DAPO dynamic sampling cannot fill the accepted batch: "
                     f"accepted_groups={buffer.accepted_groups}/{target_groups}, "
@@ -467,6 +586,11 @@ class DynamicSamplingRollout:
             rejected_groups=buffer.rejected_groups,
             resample_attempts=resample_attempts,
             reward_std_threshold=self.reward_std_threshold,
+            min_max_reward=self.min_max_reward,
+            max_groups_per_family=self.max_groups_per_family,
+            rejected_low_max_reward=buffer.rejected_low_max_reward,
+            rejected_family_cap=buffer.rejected_family_cap,
+            fallback_neutral_groups=buffer.fallback_neutral_groups,
         )
         stats = {
             "target_groups": self.last_stats.target_groups,
@@ -474,6 +598,11 @@ class DynamicSamplingRollout:
             "rejected_groups": self.last_stats.rejected_groups,
             "resample_attempts": self.last_stats.resample_attempts,
             "reward_std_threshold": self.last_stats.reward_std_threshold,
+            "min_max_reward": self.last_stats.min_max_reward,
+            "max_groups_per_family": self.last_stats.max_groups_per_family,
+            "rejected_low_max_reward": self.last_stats.rejected_low_max_reward,
+            "rejected_family_cap": self.last_stats.rejected_family_cap,
+            "fallback_neutral_groups": self.last_stats.fallback_neutral_groups,
         }
 
         if all(sample.logprobs is None for sample in accepted):
@@ -506,6 +635,9 @@ def make_dynamic_sampling_rollout_func(
     reward_std_threshold: float = 0.0,
     max_resample_attempts: int = 32,
     seed: int = 42,
+    min_max_reward: Optional[float] = None,
+    max_groups_per_family: int = 0,
+    fallback_neutral: bool = False,
 ) -> DynamicSamplingRollout:
     """Build the composable rollout wrapper used by ``train_grpo.py``."""
 
@@ -516,4 +648,7 @@ def make_dynamic_sampling_rollout_func(
         reward_std_threshold=reward_std_threshold,
         max_resample_attempts=max_resample_attempts,
         seed=seed,
+        min_max_reward=min_max_reward,
+        max_groups_per_family=max_groups_per_family,
+        fallback_neutral=fallback_neutral,
     )

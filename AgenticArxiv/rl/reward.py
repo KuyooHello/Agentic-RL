@@ -114,9 +114,13 @@ class RewardCalculator:
         curriculum_steps: int = 30,
         early_correctness_scale: float = 1.0 / 3.0,
         weights: Optional[Mapping[str, float]] = None,
+        efficiency_bonus_weight: float = 0.0,
     ) -> None:
         self.curriculum_steps = max(0, curriculum_steps)
         self.early_correctness_scale = early_correctness_scale
+        if not (0.0 <= float(efficiency_bonus_weight) < 0.5):
+            raise ValueError("efficiency_bonus_weight must be in [0.0, 0.5)")
+        self.efficiency_bonus_weight = float(efficiency_bonus_weight)
         self.weights = {
             "format": 1.0,
             "tool": 3.0,
@@ -195,6 +199,15 @@ class RewardCalculator:
         }
         denominator = sum(abs(weight) for weight in active.values()) or 1.0
         total = sum(active[name] * components[name] for name in active) / denominator
+        if self.efficiency_bonus_weight > 0.0:
+            total = self._apply_success_gated_efficiency(
+                total,
+                components=components,
+                history=history,
+                metrics=metrics,
+                forced_finish=forced_finish,
+                weight=self.efficiency_bonus_weight,
+            )
         total = self._apply_safety_gates(
             total,
             result=result,
@@ -458,6 +471,44 @@ class RewardCalculator:
         error_count = metrics.parse_failures + metrics.tool_exec_failures
         penalty = excess / expected_count + 0.25 * error_count
         return _clip(1.0 - 2.0 * penalty)
+
+    @staticmethod
+    def _apply_success_gated_efficiency(
+        total: float,
+        *,
+        components: Mapping[str, Any],
+        history: Sequence[Dict[str, Any]],
+        metrics: TaskMetrics,
+        forced_finish: bool,
+        weight: float,
+    ) -> float:
+        """Success-Gated Efficiency Reward: 仅对严格成功轨迹解锁效率加分。"""
+        base = float(total)
+        # 仅在正区间为顶部 [1-w, 1] 留出效率区分空间，负分维持原判罚力度
+        adjusted = base * (1.0 - weight) if base > 0.0 else base
+        gate_open = (
+            not forced_finish
+            and not metrics.false_finish
+            and metrics.termination_type != "ERROR"
+            and metrics.parse_failures == 0
+            and metrics.tool_exec_failures == 0
+            and float(components["outcome"]) >= 0.9
+            and float(components["tool"]) >= 0.9
+            and float(components["result_quality"]) >= 0.5
+            and not _has_invalid_figure_answer(history)
+        )
+        if not gate_open:
+            return adjusted
+
+        call_eff = max(0.0, min(1.0, float(components["efficiency"])))
+        policy_chars = sum(
+            len(str(step.get("thought") or "")) + len(str(step.get("action") or ""))
+            for step in history
+        )
+        avg_chars = policy_chars / max(1, len(history))
+        verbosity_eff = max(0.0, min(1.0, 1.0 - max(0.0, avg_chars - 240.0) / 760.0))
+        gated_eff = 0.6 * call_eff + 0.4 * verbosity_eff
+        return adjusted + weight * gated_eff
 
     @staticmethod
     def _apply_safety_gates(

@@ -1,0 +1,77 @@
+{
+  "version": 8,
+  "status": "candidate_pool_for_variance_mining",
+  "task_set": "expanded_parametric",
+  "purpose": "Zero-leakage train + parametric-train candidate pool for frozen-SFT variance probing",
+  "audit": {
+    "heldout_overlap": 0,
+    "skipped_leak": 0,
+    "skipped_translate_offline": 22,
+    "oracle_failed": 2,
+    "candidate_count": 113
+  },
+  "split": {
+    "rl_train": [
+      "analyze_ro5_ref2_axes",
+      "augp1_chain_ro5_dl_three_cr_7_246",
+      "augp1_chain_ro5_dl_three_cv_6_135",
+      "augp1_constraint_search_only_lg_9_6",
+      "augp1_figure_cv5_ref1_cv_ref2",
+      "augp1_infeasible_no_session_cache",
+      "augp1_infeasible_no_session_translate",
+      "augp1_infeasible_unknown_id_2998_12345v1",
+      "augp1_infeasible_unknown_id_3999_00001v2",
+      "augp1_infeasible_zero_index_fifty",
+      "augp1_infeasible_zero_index_neg1",
+      "augp1_infeasible_zero_index_six",
+      "augp1_multi_cr5_cache1_ai_4_ref2",
+      "augp1_multi_cr5_cache1_ro_6_ref3",
+      "augp1_read_ai5_default_cl_ref4",
+      "augp1_read_ai5_default_cv_ref2",
+      "augp1_read_ai5_default_ref3",
+      "augp1_search_AI_30d_25_2d_4",
+      "augp1_search_LG_3d_10_21d_7",
+      "augp1_search_RO_3d_8_5d_4",
+      "augp1_search_kw_llm_n12",
+      "augp1_state_cache_before_dl_ref1",
+      "augp1_summary_ai5_tldr60_bullet120",
+      "augp1_summary_ai5_tldr60_tldr250",
+      "chain_ai5_read_then_summary",
+      "chain_ro5_dl_three",
+      "figure_cv5_ref3",
+      "figure_ro5_ref2",
+      "infeasible_no_session",
+      "infeasible_unknown_id",
+      "infeasible_zero_index",
+      "read_ai5_default",
+      "read_cv5_method",
+      "ref_stress_image_restoration",
+      "search_AI_30d_25",
+      "search_LG_3d_10",
+      "search_kw_llm"
+    ]
+  },
+  "mining_metadata": {
+    "traces_path": "outputs/v8_frozen_probe/rollout_traces.jsonl",
+    "total_trace_lines": 1344,
+    "candidate_pool_size": 113,
+    "observed_tasks": 113,
+    "missing_tasks_count": 0,
+    "selected_tasks_count": 37,
+    "bucket_counts": {
+      "filtered_no_positive_anchor": 8,
+      "selected_high_var": 37,
+      "zero_var_saturated_high": 68
+    },
+    "candidate_frac_zero_std_groups": 0.7679,
+    "selected_frac_zero_std_groups": 0.4091,
+    "thresholds": {
+      "std_eps": 0.0001,
+      "min_nonzero_groups": 1,
+      "min_mean_group_std": 0.005,
+      "min_overall_std": 0.01,
+      "min_max_reward": 0.8,
+      "max_tasks": 0
+    }
+  }
+}

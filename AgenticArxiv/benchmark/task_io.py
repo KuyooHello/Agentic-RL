@@ -30,6 +30,24 @@ def load_tasks(task_set: str, split: Optional[str] = None) -> List[Dict[str, Any
     if task_set == "expanded":
         from benchmark.tasks_expanded import get_expanded_tasks
         pool = get_expanded_tasks()
+    elif task_set == "expanded_parametric":
+        import sys
+        from pathlib import Path as _Path
+        from benchmark.tasks_expanded import get_expanded_tasks
+        from benchmark.task_spec import build as _build_task_spec
+        _scripts_dir = str(_Path(__file__).resolve().parents[2] / "scripts")
+        if _scripts_dir not in sys.path:
+            sys.path.insert(0, _scripts_dir)
+        from generate_parametric_sft_data import build_parametric_tasks
+        pool = list(get_expanded_tasks())
+        _seen = {t["id"] for t in pool}
+        for _derived in build_parametric_tasks(include_t5=True):
+            _built = _build_task_spec([_derived.spec])
+            _items = _built if isinstance(_built, list) else [_built]
+            for _item in _items:
+                if _item["id"] not in _seen:
+                    pool.append(_item)
+                    _seen.add(_item["id"])
     else:
         from benchmark.tasks import get_all_tasks
         pool = get_all_tasks()

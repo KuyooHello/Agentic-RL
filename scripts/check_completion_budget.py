@@ -127,12 +127,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--tokenizer", required=True, help="策略模型目录（取其分词器），或 char")
     parser.add_argument("--snapshot", default="data/mock_arxiv_snapshot.json")
-    parser.add_argument("--task_set", default="expanded", choices=["default", "expanded"])
+    parser.add_argument("--task_set", default="expanded", choices=["default", "expanded", "expanded_parametric"])
     parser.add_argument("--split", default=None, help="FILE:NAME，例如 data/splits/v6_grpo_train.json:rl_train")
     parser.add_argument("--budget", type=int, default=256, help="要检查的 max_completion_length")
     parser.add_argument("--out", default=None, help="把逐任务结果写成 JSON")
     args = parser.parse_args(argv)
 
+    from tools.bootstrap import require_all_tools
+    require_all_tools("completion budget check")
     from rl.multiturn_env import AgenticArxivMultiTurnEnv
 
     snapshot = Path(args.snapshot)

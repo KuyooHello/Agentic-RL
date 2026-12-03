@@ -92,11 +92,30 @@ def _precision_flags():
     return precision_flags()
 
 
-def _build_reward_calculator(curriculum_steps: int) -> RewardCalculator:
+def _build_reward_calculator(
+    curriculum_steps: int,
+    reward_profile: str = "default",
+    efficiency_bonus_weight: float = 0.0,
+) -> RewardCalculator:
     """构造本次运行唯一的奖励配置，并拒绝含糊的负步数。"""
     if curriculum_steps < 0:
         raise SystemExit("❌ reward_curriculum_steps 不能为负数")
-    return RewardCalculator(curriculum_steps=curriculum_steps)
+    weights = None
+    if reward_profile == "outcome_only":
+        weights = {
+            "format": 0.0,
+            "tool": 0.0,
+            "argument": 0.0,
+            "process": 0.0,
+            "outcome": 1.0,
+        }
+    elif reward_profile != "default":
+        raise SystemExit(f"❌ 未知 reward_profile: {reward_profile}")
+    return RewardCalculator(
+        curriculum_steps=curriculum_steps,
+        weights=weights,
+        efficiency_bonus_weight=efficiency_bonus_weight,
+    )
 
 
 def _load_tasks(task_set: str, split: Optional[str]):
@@ -111,7 +130,7 @@ def _load_tasks(task_set: str, split: Optional[str]):
     是纯粹的空转，还会把 frac_reward_zero_std 顶到 1 触发方差守卫。
     """
     tasks = load_tasks(task_set, split)
-    if not split and task_set != "expanded":
+    if not split and task_set not in {"expanded", "expanded_parametric"}:
         print(
             f"⚠️  正在用 benchmark/tasks.py 的 {len(tasks)} 条冒烟任务训练。"
             "完整任务集用 --task_set expanded；\n"
@@ -429,6 +448,8 @@ def main(
     lr: float = 1e-5,
     beta: float = DEFAULT_BETA,
     reward_curriculum_steps: int = 30,
+    reward_profile: str = "default",
+    efficiency_bonus_weight: float = 0.0,
     reward_config: str = None,
     num_generations: int = 4,
     max_completion_length: int = 256,
@@ -443,6 +464,9 @@ def main(
     dynamic_sampling: bool = None,
     dynamic_sampling_std_threshold: float = 0.0,
     dynamic_sampling_max_resamples: int = 32,
+    dynamic_sampling_min_max_reward: float = None,
+    dynamic_sampling_max_per_family: int = 0,
+    dynamic_sampling_fallback_neutral: bool = False,
     seed: int = 42,
     snapshot: str = None,
     task_set: str = "default",
@@ -495,6 +519,10 @@ def main(
         raise SystemExit("❌ dynamic_sampling_std_threshold 必须是有限的非负数")
     if dynamic_sampling_max_resamples < 0:
         raise SystemExit("❌ dynamic_sampling_max_resamples 不能为负数")
+    if dynamic_sampling_min_max_reward is not None and not math.isfinite(dynamic_sampling_min_max_reward):
+        raise SystemExit("❌ dynamic_sampling_min_max_reward 必须是有限数")
+    if dynamic_sampling_max_per_family < 0:
+        raise SystemExit("❌ dynamic_sampling_max_per_family 不能为负数")
     if dynamic_sampling and num_generations < 2:
         raise SystemExit("❌ dynamic sampling 要求 num_generations 至少为 2")
     if dynamic_sampling:
@@ -619,7 +647,11 @@ def main(
     print(f"🗂  使用独立离线环境执行多轮工具调用: {snapshot_path}")
     # structured completions 已携带真实 tool observations，不在 reward 端重复执行。
     tracker = RewardComponentTracker()
-    reward_calc = _build_reward_calculator(reward_curriculum_steps)
+    reward_calc = _build_reward_calculator(
+        reward_curriculum_steps,
+        reward_profile=reward_profile,
+        efficiency_bonus_weight=efficiency_bonus_weight,
+    )
     # Load custom reward weights configuration (if provided)
     custom_reward_weights = None
     if reward_config:
@@ -707,10 +739,16 @@ def main(
             reward_std_threshold=dynamic_sampling_std_threshold,
             max_resample_attempts=dynamic_sampling_max_resamples,
             seed=seed,
+            min_max_reward=dynamic_sampling_min_max_reward,
+            max_groups_per_family=dynamic_sampling_max_per_family,
+            fallback_neutral=dynamic_sampling_fallback_neutral,
         )
         print(
             "🎲 DAPO dynamic sampling: "
             f"std>{dynamic_sampling_std_threshold}, "
+            f"min_max_reward={dynamic_sampling_min_max_reward}, "
+            f"max_per_family={dynamic_sampling_max_per_family}, "
+            f"fallback_neutral={dynamic_sampling_fallback_neutral}, "
             f"max_resamples={dynamic_sampling_max_resamples}, seed={seed}"
         )
 
@@ -733,6 +771,9 @@ def main(
         ) else beta,
         "num_generations": num_generations,
         "max_completion_length": max_completion_length,
+        "dynamic_sampling_min_max_reward": dynamic_sampling_min_max_reward,
+        "dynamic_sampling_max_per_family": dynamic_sampling_max_per_family,
+        "dynamic_sampling_fallback_neutral": dynamic_sampling_fallback_neutral,
         "temperature": temperature,
         "seed": seed,
         "data_seed": seed,
@@ -934,6 +975,8 @@ def main(
             else {"enabled": False}
         ),
         "reward_curriculum_steps": reward_curriculum_steps,
+        "reward_profile": reward_profile,
+        "efficiency_bonus_weight": efficiency_bonus_weight,
         "initial_reward_weights": dataclasses.asdict(initial_weights),
         "rollout_audit": (
             {
@@ -1004,6 +1047,18 @@ if __name__ == "__main__":
         help="奖励课程持续步数。默认30保持历史实验兼容；SFT后直接优化工具、参数和结果时"
              "显式传0，从第一步启用完整语义权重。该值会写入training_manifest.json",
     )
+    p.add_argument(
+        "--reward_profile",
+        choices=["default", "outcome_only"],
+        default="default",
+        help="奖励配置：default=五分量可验证奖励；outcome_only=仅最终结果稀疏奖励（G2 消融）",
+    )
+    p.add_argument(
+        "--efficiency_bonus_weight",
+        type=float,
+        default=0.0,
+        help="成功门控效率奖励权重 [0.0, 0.5)；0.0=关闭，推荐 0.15（G5 创新点）",
+    )
     p.add_argument("--num_generations", type=int, default=4)
     p.add_argument(
         "--allow_zero_variance", action="store_true",
@@ -1073,6 +1128,24 @@ if __name__ == "__main__":
         help="单个 generation batch 最多补采多少个新 prompt；耗尽时明确失败",
     )
     p.add_argument(
+        "--dynamic_sampling_min_max_reward",
+        type=float,
+        default=None,
+        help="正样本锚定门控：拒绝组内 max(reward) 低于该阈值的全失败组（默认 None 关闭）",
+    )
+    p.add_argument(
+        "--dynamic_sampling_max_per_family",
+        type=int,
+        default=0,
+        help="题族均衡门控：单步 batch 中同一任务题族最多接受的组数（0=不限）",
+    )
+    p.add_argument(
+        "--dynamic_sampling_fallback_neutral",
+        action="store_true",
+        default=False,
+        help="有界补采耗尽时用本步高分零方差组（A=0，无梯度污染）补齐剩余槽位，避免有限池饱和崩溃",
+    )
+    p.add_argument(
         "--seed", type=int, default=42,
         help="训练与 rollout 采样种子；对比两个策略的原始轨迹时必须保持一致",
     )
@@ -1105,7 +1178,7 @@ if __name__ == "__main__":
     )
     p.add_argument("--snapshot", default=None)
     p.add_argument(
-        "--task_set", choices=["default", "expanded"], default="default",
+        "--task_set", choices=["default", "expanded", "expanded_parametric"], default="default",
         help="default=benchmark/tasks.py 的 8 条冒烟任务（保持现状）；"
              "expanded=完整基准集。改默认值会让既有训练曲线不可比，故需显式指定",
     )

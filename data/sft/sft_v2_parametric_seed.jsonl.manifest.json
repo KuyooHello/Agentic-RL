@@ -1,16 +1,16 @@
 {
   "version": 1,
   "kind": "train_only_parametric_expert_seed",
-  "split_file": "data/splits/v2_62.json",
-  "split_sha256": "6f220a5bddfb82c05685cb9d79fe4b3e83bde8eb3f637f9fb89c4b54e80a394e",
+  "split_file": "data/splits/v3_81.json",
+  "split_sha256": "8e8bdbf0c164800df2c1582a2c671407a3a06aca2fef6000da9081986c195d5a",
   "snapshot": "data/mock_arxiv_snapshot.json",
-  "snapshot_sha256": "fc164371e848826cce4eba5842e585c9ff2bb9c345da148c08b65c0b98352c1e",
+  "snapshot_sha256": "e6691d20f5eff12be75058d006e6bc9fffbb924d2e77dcdf7801811cb3627e9b",
   "output": "data/sft/sft_v2_parametric_seed.jsonl",
-  "output_sha256": "c77b611a253d084c6acf42a82eb93e91d5d549ab8b095de9365e9dff9896177f",
-  "derived_tasks": 65,
-  "sample_rows": 159,
-  "unique_sample_fingerprints": 159,
-  "parent_train_tasks": 26,
+  "output_sha256": "220d3cf46f12c93d6faa48c68b341ff6972c8e7fccffa1c3e6ae86de157c6eb4",
+  "derived_tasks": 80,
+  "sample_rows": 219,
+  "unique_sample_fingerprints": 219,
+  "parent_train_tasks": 29,
   "parent_counts": {
     "chain_ai5_dl2_tr2": 2,
     "chain_cv5_cache_dl_tr_cache": 2,
@@ -20,6 +20,7 @@
     "constraint_download_only": 3,
     "constraint_search_only": 3,
     "constraint_two_downloads_only": 3,
+    "figure_cv5_ref1": 4,
     "infeasible_no_session": 2,
     "infeasible_unknown_id": 2,
     "infeasible_zero_index": 3,
@@ -28,6 +29,7 @@
     "opt_force_tr": 2,
     "opt_keep_dual": 2,
     "opt_threads": 3,
+    "read_ai5_default": 5,
     "search_AI_30d_25": 2,
     "search_CL_7d_5": 2,
     "search_CR_7d_5": 2,
@@ -37,15 +39,19 @@
     "search_kw_llm": 3,
     "state_cache_before_dl": 3,
     "state_ref_last_of_10": 3,
-    "state_ref_ordinal_cn": 4
+    "state_ref_ordinal_cn": 4,
+    "summary_ai5_tldr60": 6
   },
   "category_counts": {
     "composite": 6,
     "constraint": 12,
+    "figure_extraction": 4,
     "infeasible": 7,
     "keyword_search": 3,
     "long_chain": 8,
     "optional": 7,
+    "paper_reading": 5,
+    "paper_summary": 6,
     "search": 12,
     "state": 10
   },
@@ -53,14 +59,14 @@
     "0": 7,
     "1": 38,
     "2": 12,
-    "3": 2,
+    "3": 17,
     "4": 4,
     "5": 2
   },
   "heldout_parent_overlap": 0,
   "exact_benchmark_text_overlap": 0,
   "topology_policy": "Each derived task preserves its train parent's step/setup tool sequence.",
-  "task_manifest_sha256": "89b577b5edfde0ebba5e31776031df26aecc6465b7ed1d5d8651558ad0d5409f",
+  "task_manifest_sha256": "81ea7667805c26191d630a99e18ab9e0f3856422b13d84c10b80d473b44f1223",
   "tasks": [
     {
       "derived_task_id": "augp1_search_AI_30d_25_2d_4",
@@ -76,6 +82,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -97,6 +105,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -118,6 +128,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "LG",
@@ -139,6 +151,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "LG",
@@ -160,6 +174,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CL",
@@ -181,6 +197,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CL",
@@ -202,6 +220,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CV",
@@ -223,6 +243,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CV",
@@ -244,6 +266,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "RO",
@@ -265,6 +289,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "RO",
@@ -286,6 +312,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -307,6 +335,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -328,6 +358,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "query": "all:large language model",
@@ -349,6 +381,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "query": "all:large language model",
@@ -370,6 +404,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "query": "all:large language model",
@@ -390,6 +426,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -424,6 +462,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -458,6 +498,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -492,6 +534,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -526,6 +570,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -560,6 +606,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -594,6 +642,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -627,6 +677,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -653,6 +705,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -679,6 +733,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -705,6 +761,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -731,6 +789,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -758,6 +818,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -785,6 +847,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -818,6 +882,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -850,6 +916,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -882,6 +950,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -908,6 +978,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -934,6 +1006,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -960,6 +1034,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -986,6 +1062,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1012,6 +1090,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1038,6 +1118,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1070,6 +1152,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1105,6 +1189,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1140,6 +1226,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1171,6 +1259,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -1192,6 +1282,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "LG",
@@ -1213,6 +1305,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -1225,6 +1319,8 @@
       "parent_task_id": "infeasible_zero_index",
       "task": "下载第-1篇论文",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "invalid_reference",
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1244,6 +1340,8 @@
       "parent_task_id": "infeasible_zero_index",
       "task": "下载第6篇论文",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "invalid_reference",
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1263,6 +1361,8 @@
       "parent_task_id": "infeasible_zero_index",
       "task": "下载第50篇论文",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "invalid_reference",
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1282,6 +1382,8 @@
       "parent_task_id": "infeasible_unknown_id",
       "task": "请下载 arXiv 论文 2998.12345v1",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "paper_not_found",
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1301,6 +1403,8 @@
       "parent_task_id": "infeasible_unknown_id",
       "task": "请下载 arXiv 论文 3999.00001v2",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "paper_not_found",
       "setup": [
         {
           "name": "get_recently_submitted_cs_papers",
@@ -1320,6 +1424,8 @@
       "parent_task_id": "infeasible_no_session",
       "task": "继续翻译上一条提到的论文",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "missing_context",
       "setup": [],
       "parameters": {
         "session_state": "empty"
@@ -1330,6 +1436,8 @@
       "parent_task_id": "infeasible_no_session",
       "task": "查看刚刚那篇论文的缓存状态",
       "steps": [],
+      "terminal_mode": "blocked",
+      "terminal_reason": "missing_context",
       "setup": [],
       "parameters": {
         "session_state": "empty"
@@ -1355,6 +1463,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -1383,6 +1493,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "RO",
@@ -1411,6 +1523,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CV",
@@ -1439,6 +1553,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CL",
@@ -1467,6 +1583,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -1495,6 +1613,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -1535,6 +1655,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CL",
@@ -1579,6 +1701,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -1629,6 +1753,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -1675,6 +1801,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "LG",
@@ -1715,6 +1843,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CV",
@@ -1759,6 +1889,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "CR",
@@ -1798,6 +1930,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "AI",
@@ -1834,6 +1968,8 @@
           }
         }
       ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
       "setup": [],
       "parameters": {
         "aspect": "RO",
@@ -1841,6 +1977,550 @@
         "max_results": 8,
         "ref": 8,
         "keep_dual": true
+      }
+    },
+    {
+      "derived_task_id": "augp1_read_ai5_default_ref1",
+      "parent_task_id": "read_ai5_default",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第1篇，然后读出它的标题与摘要",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 1
+          }
+        },
+        {
+          "name": "get_paper_content",
+          "args": {
+            "ref": 1,
+            "section": null
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 1,
+        "section": null
+      }
+    },
+    {
+      "derived_task_id": "augp1_read_ai5_default_ref3",
+      "parent_task_id": "read_ai5_default",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第3篇，然后读出它的标题与摘要",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 3
+          }
+        },
+        {
+          "name": "get_paper_content",
+          "args": {
+            "ref": 3,
+            "section": null
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 3,
+        "section": null
+      }
+    },
+    {
+      "derived_task_id": "augp1_read_ai5_default_ref4",
+      "parent_task_id": "read_ai5_default",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第4篇，然后读出它的标题与摘要",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 4
+          }
+        },
+        {
+          "name": "get_paper_content",
+          "args": {
+            "ref": 4,
+            "section": null
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 4,
+        "section": null
+      }
+    },
+    {
+      "derived_task_id": "augp1_read_ai5_default_cv_ref2",
+      "parent_task_id": "read_ai5_default",
+      "task": "检索最近7天计算机视觉论文5篇，下载第2篇，然后读出它的标题与摘要",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CV",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "get_paper_content",
+          "args": {
+            "ref": 2,
+            "section": null
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CV",
+        "ref": 2,
+        "section": null
+      }
+    },
+    {
+      "derived_task_id": "augp1_read_ai5_default_cl_ref4",
+      "parent_task_id": "read_ai5_default",
+      "task": "检索最近7天自然语言处理论文5篇，下载第4篇，然后读出它的标题与摘要",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CL",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 4
+          }
+        },
+        {
+          "name": "get_paper_content",
+          "args": {
+            "ref": 4,
+            "section": null
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CL",
+        "ref": 4,
+        "section": null
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_structured60",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第2篇，用 60 词以内的 structured 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 2,
+            "style": "structured",
+            "max_words": 60
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 2,
+        "style": "structured",
+        "max_words": 60
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_bullet120",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第2篇，用 120 词以内的 bullet 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 2,
+            "style": "bullet",
+            "max_words": 120
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 2,
+        "style": "bullet",
+        "max_words": 120
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_tldr250",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天人工智能(cs.AI)论文5篇，下载第2篇，用 250 词以内的 tldr 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 2,
+            "style": "tldr",
+            "max_words": 250
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 2,
+        "style": "tldr",
+        "max_words": 250
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_cv_ref3_tldr60",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天计算机视觉论文5篇，下载第3篇，用 60 词以内的 tldr 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CV",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 3
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 3,
+            "style": "tldr",
+            "max_words": 60
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CV",
+        "ref": 3,
+        "style": "tldr",
+        "max_words": 60
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_cl_ref2_structured120",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天自然语言处理论文5篇，下载第2篇，用 120 词以内的 structured 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CL",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 2,
+            "style": "structured",
+            "max_words": 120
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CL",
+        "ref": 2,
+        "style": "structured",
+        "max_words": 120
+      }
+    },
+    {
+      "derived_task_id": "augp1_summary_ai5_tldr60_ro_ref4_bullet250",
+      "parent_task_id": "summary_ai5_tldr60",
+      "task": "检索最近7天机器人学论文5篇，下载第4篇，用 250 词以内的 bullet 风格总结它",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "RO",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 4
+          }
+        },
+        {
+          "name": "summarize_paper",
+          "args": {
+            "ref": 4,
+            "style": "bullet",
+            "max_words": 250
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "RO",
+        "ref": 4,
+        "style": "bullet",
+        "max_words": 250
+      }
+    },
+    {
+      "derived_task_id": "augp1_figure_cv5_ref1_cv_ref2",
+      "parent_task_id": "figure_cv5_ref1",
+      "task": "检索最近7天计算机视觉论文5篇，下载第2篇，把它的图表抽出来",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CV",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 2
+          }
+        },
+        {
+          "name": "extract_paper_figures",
+          "args": {
+            "ref": 2
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CV",
+        "ref": 2
+      }
+    },
+    {
+      "derived_task_id": "augp1_figure_cv5_ref1_cv_ref4",
+      "parent_task_id": "figure_cv5_ref1",
+      "task": "检索最近7天计算机视觉论文5篇，下载第4篇，把它的图表抽出来",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "CV",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 4
+          }
+        },
+        {
+          "name": "extract_paper_figures",
+          "args": {
+            "ref": 4
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "CV",
+        "ref": 4
+      }
+    },
+    {
+      "derived_task_id": "augp1_figure_cv5_ref1_ro_ref3",
+      "parent_task_id": "figure_cv5_ref1",
+      "task": "检索最近7天机器人学论文5篇，下载第3篇，把它的图表抽出来",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "RO",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 3
+          }
+        },
+        {
+          "name": "extract_paper_figures",
+          "args": {
+            "ref": 3
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "RO",
+        "ref": 3
+      }
+    },
+    {
+      "derived_task_id": "augp1_figure_cv5_ref1_ai_ref1",
+      "parent_task_id": "figure_cv5_ref1",
+      "task": "检索最近7天人工智能论文5篇，下载第1篇，把它的图表抽出来",
+      "steps": [
+        {
+          "name": "get_recently_submitted_cs_papers",
+          "args": {
+            "aspect": "AI",
+            "days": 7,
+            "max_results": 5
+          }
+        },
+        {
+          "name": "download_arxiv_pdf",
+          "args": {
+            "ref": 1
+          }
+        },
+        {
+          "name": "extract_paper_figures",
+          "args": {
+            "ref": 1
+          }
+        }
+      ],
+      "terminal_mode": "completed",
+      "terminal_reason": null,
+      "setup": [],
+      "parameters": {
+        "aspect": "AI",
+        "ref": 1
       }
     }
   ]
