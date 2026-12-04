@@ -205,6 +205,69 @@ python scripts/summarize_ablation.py
 python scripts/extract_final_patch.py
 ```
 
+<details>
+<summary><b>展开查看对照组 G1 及 G2–G4b 复现参数差异与完整命令</b></summary>
+
+所有 RL 对照组均复用 `G5` 的公共超参（`--model outputs/sft/final --snapshot data/mock_arxiv_snapshot.json --task_set expanded_parametric --no-qlora --optim adamw_torch --dapo --beta 0 --allow_zero_variance --lr 5e-6 --batch_size 16 --num_generations 4 --max_turns 6 --max_completion_length 2048 --temperature 1.0 --reward_curriculum_steps 0 --max_steps 60 --seed 42 --save_rollout_traces --rollout_trace_max_samples 0`），各组相对 `G5` 的差异如下：
+
+| 组别 | 任务切分 (`--split`) | 奖励配置 | 动态采样与门控开关 | 输出目录 (`--output_dir`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **G1 (SFT)** | —（直接评测基座） | — | — | `outputs/sft/final` |
+| **G2** | `v6_grpo_train_local.json:rl_train` | `--reward_profile outcome_only`（仅 `outcome=1.0`） | 关闭 `--dynamic_sampling` | `outputs/g2_dapo_outcome_only` |
+| **G3** | `v6_grpo_train_local.json:rl_train` | 默认多粒度稠密奖励 | 关闭 `--dynamic_sampling` | `outputs/g3_dapo_baseline` |
+| **G3b** | `v8_zpd_rl_train.json:rl_train` | 默认多粒度稠密奖励 | 关闭 `--dynamic_sampling` | `outputs/g3b_dapo_zpd_nodyn` |
+| **G4a** | `v8_high_var_rl_train.json:rl_train` | 默认多粒度稠密奖励 | 仅 `--dynamic_sampling`（无锚定/均衡/中性补齐） | `outputs/g4_dapo_highvar_dyn` |
+| **G4b** | `v8_zpd_rl_train.json:rl_train` | 默认多粒度稠密奖励 | 同 `G5`（去掉 `--efficiency_bonus_weight 0.15`） | `outputs/g4b_dapo_zpd_bal` |
+
+```bash
+# 公共受控超参
+COMMON_ARGS="\
+  --model outputs/sft/final \
+  --snapshot data/mock_arxiv_snapshot.json \
+  --task_set expanded_parametric \
+  --no-qlora --optim adamw_torch \
+  --dapo --beta 0 --allow_zero_variance \
+  --lr 5e-6 --batch_size 16 --num_generations 4 --max_turns 6 \
+  --max_completion_length 2048 --temperature 1.0 \
+  --reward_curriculum_steps 0 --max_steps 60 --seed 42 \
+  --report_to tensorboard --save_rollout_traces --rollout_trace_max_samples 0"
+
+# G1: 直接评测 SFT 基线
+bash scripts/eval_model.sh outputs/sft/final g1_sft
+
+# G2: 仅结果项奖励（关闭动态采样）
+python -u -m AgenticArxiv.rl.train_grpo $COMMON_ARGS \
+  --output_dir outputs/g2_dapo_outcome_only --run_name g2_dapo_outcome_only \
+  --split data/splits/v6_grpo_train_local.json:rl_train \
+  --reward_profile outcome_only
+
+# G3: 标准多粒度 DAPO 基线（31 题原池，关闭动态采样）
+python -u -m AgenticArxiv.rl.train_grpo $COMMON_ARGS \
+  --output_dir outputs/g3_dapo_baseline --run_name g3_dapo_baseline \
+  --split data/splits/v6_grpo_train_local.json:rl_train
+
+# G3b: 扩池解耦对照（37 题 ZPD 池，关闭动态采样）
+python -u -m AgenticArxiv.rl.train_grpo $COMMON_ARGS \
+  --output_dir outputs/g3b_dapo_zpd_nodyn --run_name g3b_dapo_zpd_nodyn \
+  --split data/splits/v8_zpd_rl_train.json:rl_train
+
+# G4a: 朴素动态采样（高方差池，仅过滤 std=0，无正样本锚定与题族均衡）
+python -u -m AgenticArxiv.rl.train_grpo $COMMON_ARGS \
+  --output_dir outputs/g4_dapo_highvar_dyn --run_name g4_dapo_highvar_dyn \
+  --split data/splits/v8_high_var_rl_train.json:rl_train \
+  --dynamic_sampling --dynamic_sampling_std_threshold 0.0 --dynamic_sampling_max_resamples 16
+
+# G4b: ZPD 池 + 正样本锚定与题族均衡动态采样（无效率奖励）
+python -u -m AgenticArxiv.rl.train_grpo $COMMON_ARGS \
+  --output_dir outputs/g4b_dapo_zpd_bal --run_name g4b_dapo_zpd_bal \
+  --split data/splits/v8_zpd_rl_train.json:rl_train \
+  --dynamic_sampling --dynamic_sampling_std_threshold 0.0 \
+  --dynamic_sampling_min_max_reward 0.8 --dynamic_sampling_max_per_family 1 \
+  --dynamic_sampling_max_resamples 16 --dynamic_sampling_fallback_neutral
+```
+
+</details>
+
 ---
 
 ## 八、局限性与后续工作
