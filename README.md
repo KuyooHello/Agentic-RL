@@ -1,6 +1,6 @@
 # AgenticArXiv-RL：面向多轮工具调用智能体的 DAPO 强化学习消融与防 Reward Hacking 实践
 
-![AgenticArXiv-RL](imgs/AgenticArXiv-RL-hero.png)
+![AgenticArXiv-RL 7-Group DAPO Ablation Overview](imgs/ablation_overview.png)
 
 本项目在 **AgenticArXiv** 多轮工具调用（Multi-turn Tool-Use）环境下，系统探究并解决了将 **GRPO / DAPO** 迁移至高区分度监督微调（SFT）起点时面临的梯度枯竭、毒梯度与 Reward Hacking 问题，并完成了 **7 组严格受控消融实验（`G1`–`G5`，含 `G3b` 扩池解耦对照与 `G4a/G4b` 采样门控对照）** 的全链路验证与量化交付。
 
